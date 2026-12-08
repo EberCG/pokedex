@@ -1,0 +1,825 @@
+@font-face {
+  font-family: 'Orbitron';
+  src: url('./assets/fonts/Orbitron.ttf') format('truetype');
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+:root {
+  --chassis-red: #C41230;
+  --chassis-dark: #7A0012;
+  --chassis-border: #48040E;
+  --screen-bg: #0B1120;
+  --card-bg: #141D33;
+  --card-elevated: #1E293B;
+  --card-border: #334155;
+  --accent-cyan: #38BDF8;
+  --accent-yellow: #FACC15;
+  --accent-green: #22C55E;
+  --accent-red: #EF4444;
+  --accent-blue: #3B82F6;
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --type-glow: #F7D02C;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  min-height: 100%;
+  background: var(--chassis-dark);
+  color: var(--text-primary);
+  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  overscroll-behavior-y: contain;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* LEDs estilo Hardware Pokédex */
+.leds-group {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.lens-blue {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 32%, #BAE6FD 0%, #0EA5E9 50%, #0369A1 100%);
+  border: 2.5px solid #F8FAFC;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
+  flex-shrink: 0;
+}
+
+.led-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid #0F172A;
+}
+
+.led-red { background: var(--accent-red); }
+.led-yellow { background: var(--accent-yellow); }
+.led-green { background: var(--accent-green); }
+
+/* ================= LOGIN SCREEN ================= */
+.login-overlay {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: linear-gradient(155deg, var(--chassis-red) 0%, var(--chassis-dark) 100%);
+}
+
+.login-shell {
+  width: 100%;
+  max-width: 520px;
+  background: var(--chassis-red);
+  border: 3px solid var(--chassis-border);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+}
+
+.hardware-topbar {
+  background: var(--chassis-dark);
+  padding: 12px 18px;
+  border-bottom: 3px solid var(--chassis-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.edition-tag {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 800;
+  font-size: 0.78rem;
+  color: var(--accent-yellow);
+  letter-spacing: 0.5px;
+}
+
+.login-card {
+  margin: 18px;
+  padding: 24px 20px;
+  background: var(--screen-bg);
+  border: 1.5px solid var(--card-border);
+  border-radius: 20px;
+  text-align: center;
+}
+
+.login-logo {
+  max-width: 270px;
+  width: 82%;
+  height: auto;
+  margin-bottom: 10px;
+}
+
+.login-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1rem;
+  color: var(--accent-cyan);
+  margin-bottom: 8px;
+}
+
+.login-subtitle {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+  margin-bottom: 18px;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.login-form input {
+  width: 100%;
+  height: 46px;
+  border-radius: 12px;
+  border: 1.5px solid var(--card-border);
+  background: var(--card-bg);
+  color: var(--text-primary);
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 0 14px;
+  outline: none;
+}
+
+.login-form input:focus {
+  border-color: var(--accent-cyan);
+}
+
+.btn-boot {
+  height: 48px;
+  border-radius: 14px;
+  border: none;
+  background: var(--accent-yellow);
+  color: #0F172A;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 800;
+  font-size: 0.88rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.btn-boot:active {
+  transform: scale(0.98);
+}
+
+.login-footer {
+  padding: 0 20px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.75rem;
+  color: #FECACA;
+}
+
+.login-footer strong {
+  font-family: 'Orbitron', sans-serif;
+  color: var(--text-primary);
+}
+
+/* ================= MAIN POKÉDEX CONSOLE ================= */
+.pokedex-console {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--chassis-red);
+}
+
+.console-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--chassis-dark);
+  border-bottom: 3px solid var(--chassis-border);
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.header-left, .header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.header-logo {
+  height: 28px;
+  width: auto;
+  display: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--screen-bg);
+  border: 1px solid var(--card-border);
+  color: var(--text-primary);
+  padding: 5px 10px;
+  border-radius: 12px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+button.chip {
+  cursor: pointer;
+}
+
+.fav-chip {
+  color: var(--accent-yellow);
+}
+
+.clock-chip {
+  font-family: 'Orbitron', sans-serif;
+  color: var(--accent-green);
+  font-size: 0.74rem;
+}
+
+.install-chip {
+  background: var(--accent-cyan);
+  color: #0F172A;
+  border-color: transparent;
+  font-family: 'Orbitron', sans-serif;
+}
+
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  color: var(--text-primary);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+/* Cuerpo principal */
+.console-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  padding: 12px;
+  max-width: 1240px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Pantalla OLED Izquierda */
+.oled-screen {
+  background: var(--screen-bg);
+  border: 2px solid var(--card-border);
+  border-radius: 20px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.55);
+}
+
+.screen-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.id-block {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pkm-id {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--accent-cyan);
+}
+
+.pkm-category {
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+.shiny-pill {
+  background: var(--accent-yellow);
+  color: #111827;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.types-row {
+  display: flex;
+  gap: 6px;
+}
+
+.type-badge {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+/* Escenario de ilustración */
+.artwork-stage {
+  position: relative;
+  height: 210px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.artwork-aura {
+  position: absolute;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--type-glow) 0%, transparent 70%);
+  opacity: 0.28;
+  pointer-events: none;
+  transition: background 0.3s ease;
+}
+
+.pkm-artwork {
+  position: relative;
+  z-index: 2;
+  max-height: 195px;
+  max-width: 82%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.55));
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.scanner-loader {
+  position: absolute;
+  z-index: 3;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.82rem;
+  color: var(--accent-cyan);
+  background: rgba(11, 17, 32, 0.82);
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-cyan);
+}
+
+.cry-btn {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  z-index: 4;
+  background: var(--card-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 5px 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.identity-block {
+  text-align: center;
+}
+
+.pkm-name {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.4rem;
+  letter-spacing: 0.8px;
+}
+
+.pkm-metrics {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.pokedex-entry {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--text-primary);
+  min-height: 58px;
+}
+
+.evo-box {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  padding: 8px 10px;
+}
+
+.section-caption {
+  display: block;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--accent-cyan);
+  margin-bottom: 6px;
+}
+
+.evo-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+.evo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--screen-bg);
+  border: 1px solid var(--card-border);
+  color: var(--text-primary);
+  border-radius: 10px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.evo-btn.current {
+  border-color: var(--accent-yellow);
+  background: var(--card-elevated);
+  color: var(--accent-yellow);
+}
+
+.evo-arrow {
+  color: var(--text-secondary);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* ================= ALA DERECHA (CONTROLES & TABS) ================= */
+.control-wing {
+  background: var(--screen-bg);
+  border: 2px solid var(--card-border);
+  border-radius: 20px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.search-bar {
+  display: flex;
+  gap: 8px;
+}
+
+.search-bar input {
+  flex: 1;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  color: var(--text-primary);
+  padding: 0 12px;
+  font-size: 0.92rem;
+  outline: none;
+}
+
+.search-bar input:focus {
+  border-color: var(--accent-cyan);
+}
+
+.btn-search {
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: none;
+  background: var(--accent-cyan);
+  color: #0F172A;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 800;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.wing-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.tab-btn {
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 4px;
+}
+
+.tab-btn.active {
+  background: var(--card-elevated);
+  color: var(--accent-cyan);
+  border-color: var(--accent-cyan);
+}
+
+.tab-panel {
+  display: none;
+  flex: 1;
+}
+
+.tab-panel.active {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Estadísticas */
+.stats-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.bst-total {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--accent-yellow);
+}
+
+.stats-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.stat-row {
+  display: grid;
+  grid-template-columns: 76px 34px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.stat-name {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.66rem;
+  color: var(--text-secondary);
+}
+
+.stat-val {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+.stat-track {
+  height: 10px;
+  background: var(--card-bg);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.stat-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.abilities-box {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--card-border);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+/* Cuadrícula 16 Clásicos */
+.classics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.classic-tile {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  padding: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-primary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.classic-tile.random-tile {
+  background: #1E3A8A;
+  border-color: var(--accent-blue);
+}
+
+.classic-tile:active {
+  transform: scale(0.96);
+}
+
+.classic-tile img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+/* Listas Nacional y Favoritos */
+.pokemon-list {
+  max-height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-right: 4px;
+}
+
+.list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  color: var(--text-primary);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.list-item:hover, .list-item.selected {
+  border-color: var(--accent-cyan);
+  background: var(--card-elevated);
+}
+
+.list-item .item-id {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.75rem;
+  color: var(--accent-cyan);
+}
+
+/* ================= DOCK INFERIOR TÁCTIL ================= */
+.console-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 30;
+  background: var(--chassis-dark);
+  border-top: 2px solid var(--chassis-border);
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+}
+
+.dock-actions {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.pad-btn {
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--card-border);
+  background: #111827;
+  color: var(--text-primary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pad-btn:active {
+  transform: scale(0.96);
+}
+
+.fav-action-btn.is-fav {
+  background: var(--accent-yellow);
+  color: #0F172A;
+  border-color: var(--accent-yellow);
+}
+
+.key-b { color: var(--accent-red); font-weight: 800; }
+.key-a { color: var(--accent-green); font-weight: 800; }
+.key-y { color: var(--accent-yellow); font-weight: 800; }
+.key-x { color: var(--accent-cyan); font-weight: 800; }
+
+.signature-line {
+  text-align: center;
+  margin-top: 5px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.64rem;
+  color: #FECACA;
+}
+
+/* Modal iOS */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-card {
+  background: var(--screen-bg);
+  border: 2px solid var(--accent-cyan);
+  border-radius: 18px;
+  padding: 20px;
+  max-width: 360px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-card p {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+/* ================= VISTA ESCRITORIO / TABLET HORIZONTAL ================= */
+@media (min-width: 900px) {
+  .header-logo {
+    display: block;
+  }
+
+  .console-body {
+    grid-template-columns: 1.05fr 0.95fr;
+    align-items: stretch;
+    padding: 18px 24px;
+    gap: 18px;
+  }
+
+  .artwork-stage {
+    height: 255px;
+  }
+
+  .pkm-artwork {
+    max-height: 235px;
+  }
+
+  .pokemon-list {
+    max-height: 360px;
+  }
+
+  .pad-btn {
+    font-size: 0.82rem;
+    height: 42px;
+  }
+}

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#7A0012" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pokédex" />
+  <meta name="description" content="Pokédex Nacional interactiva conectada a PokéAPI con soporte offline, modo Shiny, cadenas evolutivas y favoritos." />
+
+  <title>Pokédex Nacional — Eber C.</title>
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- PANTALLA DE LOGIN DE ENTRENADOR -->
+  <section id="loginScreen" class="login-overlay" aria-label="Acceso de Entrenador">
+    <div class="login-shell">
+      <div class="hardware-topbar">
+        <div class="leds-group">
+          <span class="lens-blue" aria-hidden="true"></span>
+          <span class="led-dot led-red" aria-hidden="true"></span>
+          <span class="led-dot led-yellow" aria-hidden="true"></span>
+          <span class="led-dot led-green" aria-hidden="true"></span>
+        </div>
+        <span class="edition-tag">POKÉDEX MOBILE v2.0</span>
+      </div>
+
+      <div class="login-card">
+        <img src="./assets/images/pokemon_logo_large.png" alt="Pokémon" class="login-logo" />
+        <h1 class="login-title">REGISTRO DE ENTRENADOR</h1>
+        <p class="login-subtitle">Explora los 1,025 Pokémon, escucha sus gritos oficiales, revisa evoluciones y guarda tus favoritos en tu celular.</p>
+
+        <form id="loginForm" class="login-form" autocomplete="off">
+          <input
+            id="trainerInput"
+            type="text"
+            maxlength="24"
+            placeholder="Ingresa tu nombre de Entrenador..."
+            aria-label="Nombre de Entrenador"
+            required
+          />
+          <button type="submit" class="btn-boot">
+            <img src="./assets/images/pokeball.png" alt="" width="22" height="22" />
+            <span>ENCENDER POKÉDEX</span>
+          </button>
+        </form>
+      </div>
+
+      <footer class="login-footer">
+        <span>Desliza ◀ ▶ en la pantalla para cambiar de Pokémon</span>
+        <strong>Powered by Eber C.</strong>
+      </footer>
+    </div>
+  </section>
+
+  <!-- CONSOLA PRINCIPAL POKÉDEX -->
+  <div id="pokedexApp" class="pokedex-console hidden">
+    <!-- Cabecera Hardware -->
+    <header class="console-header">
+      <div class="header-left">
+        <div class="leds-group">
+          <span class="lens-blue" aria-hidden="true"></span>
+          <span class="led-dot led-red" aria-hidden="true"></span>
+          <span class="led-dot led-yellow" aria-hidden="true"></span>
+          <span class="led-dot led-green" aria-hidden="true"></span>
+        </div>
+        <img src="./assets/images/pokemon_logo_small.png" alt="Pokémon" class="header-logo" />
+        <button id="trainerChip" class="chip trainer-chip" title="Cambiar de Entrenador">
+          <img src="./assets/images/trainer.png" alt="" width="20" height="20" />
+          <span id="trainerNameLabel">Entrenador</span>
+        </button>
+      </div>
+
+      <div class="header-right">
+        <button id="pinnedFavBtn" class="chip fav-chip" title="Ir a tu último Pokémon favorito">
+          <img id="pinnedFavSprite" src="./assets/images/pokeball.png" alt="" width="20" height="20" />
+          <span id="pinnedFavText">★ Ninguno</span>
+        </button>
+
+        <div class="chip clock-chip" aria-label="Reloj del sistema">
+          <img src="./assets/images/battery.png" alt="" width="16" height="16" />
+          <span id="clockLabel">00:00</span>
+        </div>
+
+        <button id="muteBtn" class="icon-btn" title="Activar / Silenciar sonidos" aria-label="Audio">🔊</button>
+        <button id="installBtn" class="chip install-chip hidden" title="Instalar Pokédex en tu pantalla de inicio">📲 Instalar</button>
+      </div>
+    </header>
+
+    <!-- Cuerpo Doble Ala (Vertical en móvil / Doble pantalla en escritorio) -->
+    <main class="console-body">
+      <!-- ALA IZQUIERDA: Pantalla OLED Principal -->
+      <section id="mainScreen" class="oled-screen" aria-live="polite">
+        <div class="screen-top">
+          <div class="id-block">
+            <span id="pkmId" class="pkm-id">#0025</span>
+            <span id="pkmCategory" class="pkm-category">Pokémon Ratón</span>
+            <span id="shinyBadge" class="shiny-pill hidden">✨ SHINY</span>
+          </div>
+          <div id="typesRow" class="types-row"></div>
+        </div>
+
+        <div id="artworkTouchZone" class="artwork-stage" title="Desliza a izquierda o derecha para navegar">
+          <div class="artwork-aura"></div>
+          <div id="loadingSpinner" class="scanner-loader hidden">ESCANEANDO...</div>
+          <img id="pkmArtwork" class="pkm-artwork" src="" alt="Ilustración oficial del Pokémon" />
+          <button id="cryBtn" class="cry-btn" title="Escuchar grito oficial del Pokémon">🎵 Grito</button>
+        </div>
+
+        <div class="identity-block">
+          <h2 id="pkmName" class="pkm-name">PIKACHU</h2>
+          <p id="pkmMetrics" class="pkm-metrics">Altura: 0.4 m  •  Peso: 6.0 kg</p>
+        </div>
+
+        <div class="pokedex-entry">
+          <p id="pkmDescription">Cargando entrada de la Pokédex Nacional...</p>
+        </div>
+
+        <div class="evo-box">
+          <span class="section-caption">CADENA EVOLUTIVA</span>
+          <div id="evoStrip" class="evo-strip"></div>
+        </div>
+      </section>
+
+      <!-- ALA DERECHA: Buscador, Estadísticas y Directorio -->
+      <section class="control-wing">
+        <!-- Buscador Nacional -->
+        <form id="searchForm" class="search-bar" autocomplete="off">
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Buscar entre los 1,025 (ej. lucario, 150, gengar)..."
+            aria-label="Buscar Pokémon por nombre o número"
+          />
+          <button type="submit" class="btn-search">BUSCAR</button>
+        </form>
+
+        <!-- Pestañas Táctiles -->
+        <nav class="wing-tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="tab-stats">📊 Stats</button>
+          <button type="button" class="tab-btn" data-tab="tab-classics">⚡ Clásicos (16)</button>
+          <button type="button" class="tab-btn" data-tab="tab-national" id="nationalTabBtn">🌐 Nacional</button>
+          <button type="button" class="tab-btn" data-tab="tab-favorites" id="favTabBtn">★ Favoritos (0)</button>
+        </nav>
+
+        <!-- Contenido Pestaña 1: Estadísticas Base -->
+        <div id="tab-stats" class="tab-panel active">
+          <div class="stats-header">
+            <span class="section-caption">ESTADÍSTICAS BASE</span>
+            <span id="bstTotal" class="bst-total">TOTAL: ---</span>
+          </div>
+          <div id="statsBars" class="stats-bars"></div>
+          <div id="abilitiesBox" class="abilities-box">Habilidades: ---</div>
+        </div>
+
+        <!-- Contenido Pestaña 2: Cuadrícula 16 Clásicos + Azar -->
+        <div id="tab-classics" class="tab-panel">
+          <div id="classicsGrid" class="classics-grid"></div>
+        </div>
+
+        <!-- Contenido Pestaña 3: Lista Pokédex Nacional (1,025) -->
+        <div id="tab-national" class="tab-panel">
+          <div id="directoryList" class="pokemon-list" role="listbox"></div>
+        </div>
+
+        <!-- Contenido Pestaña 4: Favoritos del Entrenador -->
+        <div id="tab-favorites" class="tab-panel">
+          <div id="favoritesList" class="pokemon-list" role="listbox"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- DOCK INFERIOR TÁCTIL (Controles de Consola A / B / Y / X / Favorito) -->
+    <footer class="console-dock">
+      <div class="dock-actions">
+        <button id="btnPrev" class="pad-btn" title="Pokémon anterior (Flecha ←)">
+          <span class="key-b">[B]</span> ◀ Ant.
+        </button>
+        <button id="btnNext" class="pad-btn" title="Pokémon siguiente (Flecha →)">
+          <span class="key-a">[A]</span> Sig. ▶
+        </button>
+        <button id="btnShiny" class="pad-btn" title="Alternar Normal / Shiny">
+          <span class="key-y">[Y]</span> ✨ Shiny
+        </button>
+        <button id="btnRandom" class="pad-btn" title="Pokémon aleatorio (#1 - #1025)">
+          <span class="key-x">[🎲]</span> Azar
+        </button>
+        <button id="btnFavToggle" class="pad-btn fav-action-btn" title="Guardar o quitar de Favoritos">
+          ☆ Favorito
+        </button>
+      </div>
+      <div class="signature-line">Powered by Eber C.</div>
+    </footer>
+  </div>
+
+  <!-- MODAL INSTRUCCIONES INSTALACIÓN iOS -->
+  <div id="iosInstallModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>📲 Instalar en iPhone / iPad</h3>
+      <p>En Safari, toca el botón <strong>Compartir</strong> (cuadrado con flecha hacia arriba) en la barra inferior y selecciona <strong>"Agregar a inicio"</strong>.</p>
+      <button id="closeIosModalBtn" class="btn-search">ENTENDIDO</button>
+    </div>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
